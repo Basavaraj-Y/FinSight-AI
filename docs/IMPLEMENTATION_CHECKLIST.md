@@ -49,11 +49,11 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 3 — Transaction management
 
-- [ ] CRUD APIs for transactions (user-scoped)
-- [ ] Search/filter by date, category, type
-- [ ] CSV import with row-level validation
-- [ ] Admin registration
-- [ ] CRUD + permission + import tests
+- [x] CRUD APIs for transactions (user-scoped)
+- [x] Search/filter by date, category, type
+- [x] CSV import with row-level validation
+- [x] Admin registration
+- [x] CRUD + permission + import tests
 
 **Verify:** create/edit/delete/list/filter/import as authenticated user; other user’s records hidden
 

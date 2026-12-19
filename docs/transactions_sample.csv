@@ -1,0 +1,4 @@
+description,amount,transaction_type,category,transaction_date,payment_method,notes
+Monthly salary,45000.00,income,Salary,2026-01-01,net_banking,Synthetic example
+"Lunch, coffee",180.50,expense,Food,2026-01-02,upi,
+Metro fare,40.00,expense,Transport,2026-01-03,card,

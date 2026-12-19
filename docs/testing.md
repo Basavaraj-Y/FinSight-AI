@@ -36,3 +36,19 @@ The session test registers a user, signs in, reads the protected profile,
 refreshes access, logs out and verifies that refresh now fails with HTTP 401.
 The remaining API tests exercise validation, unauthenticated access and isolation
 between users. Django creates and removes a separate PostgreSQL test database.
+
+## Phase 3
+
+With PostgreSQL running, from the project root run
+
+```bash
+cd backend
+source .venv/bin/activate
+python manage.py migrate --check
+python manage.py check
+python manage.py test transactions -v 2
+python manage.py test
+```
+
+Tests cover CRUD, filtering, authentication, cross-account isolation, validation
+during partial edits, mixed CSV results and files that must leave no records.

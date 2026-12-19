@@ -46,3 +46,15 @@ the environment without a hardcoded fallback.
 Applied PostgreSQL migrations. Django checks passed with no pending model changes.
 All nine tests passed, including four new authentication tests. The Vite build passed.
 See [testing instructions](testing.md#phase-2). Phase 3 covers transaction management.
+
+## Phase 3 — Transaction management
+
+Reused the existing models, admin registrations and seeded categories. The API
+restricts every lookup to the authenticated user's transactions. A shared serializer
+checks manual entries and CSV rows, including matching category and transaction type.
+CSV imports report rejected rows and save valid entries in one database transaction.
+See the [API guide](api_documentation.md#phase-3-transactions) and
+[test commands](testing.md#phase-3).
+
+PostgreSQL migration checks passed without schema changes. All 16 backend tests
+passed, including seven new API tests. Dataset preparation is next.
