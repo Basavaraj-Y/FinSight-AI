@@ -1,0 +1,2 @@
+# Application, training and ML test dependencies
+-r backend/requirements.txt

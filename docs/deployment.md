@@ -2,7 +2,7 @@
 
 ## Local Compose profile
 
-Run [first setup](../README.md#first-setup) before building. The raw data, local environment and models are excluded from image layers. The backend reads the trusted model directory through a read-only mount. The frontend embeds only the public synthetic comparison CSV. Rebuild after updating reports or dependencies. To refresh the chart, run `npm run sync-reports` from frontend before rebuilding.
+Run [first setup](installation.md#2-prepare-python-configuration-and-models) before building. The raw data, local environment and models are excluded from image layers. The backend reads the trusted model directory through a read-only mount. The frontend embeds only the public synthetic comparison CSV. Rebuild after updating reports or dependencies. To refresh the chart, run `npm run sync-reports` from frontend before rebuilding.
 
 | Service | Loopback address | Behavior |
 |---|---|---|

@@ -1,0 +1,2 @@
+# Optional dependency for rebuilding output/pdf/FinSight-AI.pdf
+reportlab==4.4.9

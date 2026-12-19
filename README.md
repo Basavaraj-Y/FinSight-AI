@@ -2,7 +2,7 @@
 
 A personal finance web application for recording INR transactions, checking spending against monthly budgets and evaluating three machine learning models. Built with React, Django REST Framework, PostgreSQL and scikit-learn.
 
-[Project report](output/pdf/FinSight-AI.pdf) · [API](docs/api_documentation.md) · [ML experiments](docs/ml_documentation.md) · [Testing](docs/testing.md) · [Deployment](docs/deployment.md)
+[Installation guide](docs/installation.md) · [Project report](output/pdf/FinSight-AI.pdf) · [API](docs/api_documentation.md) · [ML experiments](docs/ml_documentation.md) · [Testing](docs/testing.md) · [Deployment](docs/deployment.md)
 
 ![Dashboard with fictional transactions](docs/screenshots/dashboard.png)
 
@@ -16,69 +16,87 @@ A personal finance web application for recording INR transactions, checking spen
 
 All ten development phases have been implemented and tested locally. The report includes fictional demonstration records. A new account starts empty.
 
-## First setup
+## Project overview
 
-Run these commands from a checkout on macOS or Linux with Python 3.12. Model artifacts are local. Both startup options use the same preparation step. The first run needs internet access for packages and two public CSV sources.
+FinSight AI helps an individual understand where money went, compare actual expenses with a plan and review predictions against recorded outcomes. It supports Indian rupees and uses the Asia/Kolkata calendar for monthly reporting. The ledger starts with the entries you provide. There is no bank connection or automatic opening balance.
 
-```bash
-python3.12 -m venv backend/.venv
-source backend/.venv/bin/activate
-python -m pip install -r backend/requirements.txt
-python - <<'PY'
-from pathlib import Path
-import secrets
-config = Path(".env")
-if not config.exists():
-    template = Path(".env.example").read_text()
-    config.write_text(template.replace("DJANGO_SECRET_KEY=", "DJANGO_SECRET_KEY=" + secrets.token_urlsafe(48))
-                              .replace("POSTGRES_PASSWORD=finsight", "POSTGRES_PASSWORD=" + secrets.token_urlsafe(30)))
-    config.chmod(0o600)
-PY
-cd backend/ml
-python generate_data.py
-python train_classifier.py
-python train_anomaly.py
-python train_forecast.py
-python evaluate_models.py
-python -m unittest test_pipeline
-cd ../..
+### How it works
+
+1. React sends authenticated requests to Django REST Framework. Registration uses email and a hashed password. Axios renews expired access tokens and retries a request once.
+2. Django validates transaction amounts, dates and categories. It assigns the signed-in owner and stores amounts as exact decimal values in PostgreSQL. CSV imports reuse this validation and return row-level errors.
+3. Database queries group transactions by month and category. The dashboard displays net savings, cumulative ledger balance, cash flow, recent transactions and budget overruns.
+4. The ML service loads locally trained models. Prediction history preserves the original result when a user corrects an expense category. Personal results are displayed separately from offline benchmark scores.
+
+```mermaid
+flowchart LR
+    User[Browser] --> UI[React and Recharts]
+    UI -->|JSON and JWT| API[Django REST API]
+    API --> DB[(PostgreSQL)]
+    API --> ML[scikit-learn service]
+    ML -->|Prediction history| DB
+    Sources[Public and synthetic data] --> Train[Offline training]
+    Train -->|Joblib artifacts| ML
 ```
 
-Existing environment files are preserved. Set a unique signing key and matching database credentials. Keep the environment file, datasets and trained artifacts private. Load only trusted Joblib files.
+### Technology stack
 
-## Option A · Docker Desktop
+| Layer | Components |
+|---|---|
+| Web interface | React 19, JavaScript, Vite, Tailwind CSS, React Router, Recharts, Axios |
+| API and authentication | Python 3.12, Django, Django REST Framework, SimpleJWT |
+| Storage | PostgreSQL, Django ORM, psycopg |
+| Data and models | pandas, NumPy, scikit-learn, Joblib |
+| Deployment | Docker Compose, Nginx, Gunicorn |
+| Verification | Django tests, Python unittest, Playwright Core with Chrome |
 
-With Compose available, start the three services from the repository root.
+### Machine learning
+
+| Task | Method | Interpretation |
+|---|---|---|
+| Expense classification | Word and character TF-IDF with Random Forest | Suggests one of nine expense categories. The user can override it. |
+| Unusual spending | Isolation Forest with log amount and ratio to a historical median | Uses a labelled public fallback until 30 prior expenses exist. An alert alone cannot confirm fraud. |
+| Monthly forecast | Random Forest regression on lagged spending, changes and calendar features | Requires 24 consecutive completed expense months. Estimates the incomplete month before projecting the next one. |
+
+The pipeline uses 230 public INR expenses, 5,568 fictional INR expenses and a separate 574-month US national spending series. The national series is used only for benchmarking. [Dataset sources, licenses and evaluation details](docs/ml_documentation.md) explain the split strategy and limitations.
+
+### Application screens
+
+| Transaction history | Spending limits |
+|---|---|
+| ![Transactions](docs/screenshots/transactions.png) | ![Budgets](docs/screenshots/budgets.png) |
+| **AI insights** | **Expense prediction** |
+| ![AI insights](docs/screenshots/insights.png) | ![Expense prediction](docs/screenshots/prediction.png) |
+
+The screenshots use fictional data generated in an isolated test database.
+
+## Getting started
+
+Install Git and Python 3.12, then choose Docker Compose or Node.js 22 with PostgreSQL. Follow the **[installation guide](docs/installation.md)** to create the environment, install dependencies, generate the signing key and train the required models. These steps are necessary on a new checkout.
+
+```bash
+git clone https://github.com/Basavaraj-Y/FinSight-AI.git
+cd FinSight-AI
+```
+
+After [preparing the models](docs/installation.md#2-prepare-python-configuration-and-models), start the packaged application with
 
 ```bash
 docker compose --profile full up -d --build --wait
-docker compose --profile full ps
-curl -fsS http://127.0.0.1:8080/api/health/
 ```
 
-Open [FinSight](http://127.0.0.1:8080). Nginx serves the compiled SPA and forwards API calls to Gunicorn. Django migrates PostgreSQL automatically. The database uses a named volume on port 5433. Stop the stack while preserving that volume with `docker compose --profile full down`.
+Open [FinSight on port 8080](http://127.0.0.1:8080). For development use [the local server instructions](docs/installation.md#3b-run-with-local-development-servers). Both options require a new account on a fresh database.
 
-## Option B · Local development
+## API and tests
 
-Use Node 22 and PostgreSQL. Set POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD in .env to match an existing database. For a Docker-only database use `docker compose up -d db` and set POSTGRES_PORT to 5433. The database role needs permission to create a temporary database for tests.
+| Route group | Purpose |
+|---|---|
+| `/api/auth/` | Registration, sign-in, token refresh, logout and profile |
+| `/api/transactions/` | Ledger CRUD, filters, categories and CSV upload |
+| `/api/budgets/` | Overall and category limits |
+| `/api/analytics/` | Summary, monthly series, category breakdown and insights |
+| `/api/ai/` | Classifier, anomaly checks, forecast and model metrics |
 
-```bash
-source backend/.venv/bin/activate
-cd backend
-python manage.py migrate
-python manage.py check
-python manage.py runserver
-```
-
-In a second terminal from the project root run
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Open [React](http://127.0.0.1:5173) and check [Django](http://127.0.0.1:8000/api/health/). Set VITE_API_BASE_URL in the root .env for a different API origin. Only variables prefixed VITE_ belong in the browser.
+See [API payloads](docs/api_documentation.md) and the [test guide](docs/testing.md). Release verification covered 28 Django tests, five ML tests, a live Chrome flow, the Vite build and the Docker stack.
 
 ## Demonstration
 
