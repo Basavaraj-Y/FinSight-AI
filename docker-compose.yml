@@ -1,58 +1,49 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: finsight-db
-    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-finsight}
       POSTGRES_USER: ${POSTGRES_USER:-finsight}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finsight}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:${DOCKER_DB_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finsight} -d ${POSTGRES_DB:-finsight}"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 15
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: finsight-backend
-    restart: unless-stopped
-    env_file:
-      - .env
+    build: ./backend
+    env_file: .env
     environment:
+      DJANGO_DEBUG: "False"
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${DOCKER_API_PORT:-8001}:8000"
     depends_on:
       db:
         condition: service_healthy
     volumes:
-      - ./backend:/app
-    profiles:
-      - full
+      - ./backend/ml/saved_models:/app/ml/saved_models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    profiles: [full]
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: finsight-frontend
-    restart: unless-stopped
+    build: ./frontend
     ports:
-      - "5173:5173"
-    environment:
-      VITE_API_BASE_URL: http://localhost:8000/api
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    profiles:
-      - full
+      - "127.0.0.1:${DOCKER_WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    profiles: [full]
 
 volumes:
   postgres_data:

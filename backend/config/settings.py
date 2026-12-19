@@ -20,6 +20,8 @@ def env(name, default=None):
 
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+if not SECRET_KEY.strip():
+    raise ValueError("Set a nonempty DJANGO_SECRET_KEY in the project .env file")
 DEBUG = env("DJANGO_DEBUG", "True").lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = [
     host.strip()
@@ -127,3 +129,10 @@ REST_FRAMEWORK = {
 # The Vite development server is also reachable over IPv4 loopback.
 if DEBUG and "http://localhost:5173" in CORS_ALLOWED_ORIGINS:
     CORS_ALLOWED_ORIGINS.append("http://127.0.0.1:5173")
+
+# Enable only in an HTTPS deployment. Local development and Compose use HTTP.
+USE_HTTPS = env("DJANGO_HTTPS", "False").lower() in {"true", "yes", "1"}
+SECURE_SSL_REDIRECT = USE_HTTPS
+SESSION_COOKIE_SECURE = USE_HTTPS
+CSRF_COOKIE_SECURE = USE_HTTPS
+SECURE_HSTS_SECONDS = int(env("DJANGO_HSTS_SECONDS", "0")) if USE_HTTPS else 0

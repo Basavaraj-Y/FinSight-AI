@@ -34,3 +34,9 @@ required. The React client cancels obsolete month requests. The workspace
 still loads all paginated records for transaction search and editing, which
 can slow startup for large accounts. The personal comparison chart and the
 separate synthetic benchmark have distinct sources.
+
+The [project report](../output/pdf/FinSight-AI.pdf) includes the architecture,
+data flow, use cases and database diagrams on pages 3 and 4. The
+[Compose profile](deployment.md) serves the production bundle on port 8080
+and forwards API requests to Gunicorn on the internal network. PostgreSQL
+persists in a named volume. Read-only local model files are mounted separately.

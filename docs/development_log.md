@@ -123,3 +123,20 @@ All 28 Django tests, the production build and the Chrome integration suite
 passed. Verified all four local analytics routes return 401 without credentials.
 See [analytics API](api_documentation.md#phase-9-analytics) and
 [verification commands](testing.md#phase-9-analytics). Phase 10 remains.
+
+## Phase 10 — Verification and submission materials
+
+Fixed creation of the ignored dataset cache on a fresh checkout and verified
+both downloads. Pinned the core ML versions, added container exclusions,
+automatic migrations, loopback ports, Gunicorn and a compiled React bundle
+served by Nginx. Verified the full stack under the isolated finsightverify
+Compose project and stopped it without deleting the volume.
+
+The 28 Django tests passed both locally and in Docker. The five ML tests,
+Vite build and live browser suite passed. Captured six screenshots using
+fictional test data and generated a ten-page project report. Reviewed all
+rendered pages. Updated the README, checklist and [release checks](testing.md).
+
+The release targets local demonstration. Hosting and domain-specific HTTPS
+settings remain deployment decisions. The [deployment guide](deployment.md)
+describes the two HSTS warnings and the remaining operational safeguards.

@@ -136,13 +136,13 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 10 — Testing, documentation, deployment
 
-- [ ] Backend test suite
-- [ ] ML loading/prediction tests
-- [ ] Frontend production build
-- [ ] College docs (abstract through references)
-- [ ] API / ML / architecture docs
-- [ ] Docker full stack profile
-- [ ] GitHub README
+- [x] Backend test suite
+- [x] ML loading/prediction tests
+- [x] Frontend production build
+- [x] College docs (abstract through references)
+- [x] API / ML / architecture docs
+- [x] Docker full stack profile
+- [x] GitHub README
 
 **Verify:** `manage.py test`, `npm run build`, `docker compose --profile full up --build`
 

@@ -83,6 +83,8 @@ def synthetic():
 
 
 def prepare():
+    RAW.mkdir(parents=True, exist_ok=True)
+    DATA.mkdir(parents=True, exist_ok=True)
     real, demo = public_ledger(), synthetic()
     for ledger in (real, demo):
         if ledger.category.isna().any() or not ledger.amount.gt(0).all():

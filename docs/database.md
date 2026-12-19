@@ -1,4 +1,4 @@
-# Database schema (Phase 1)
+# Database schema
 
 PostgreSQL database `finsight`. Django ORM owns all tables. Currency is INR; amounts are `Numeric(12,2)`.
 
@@ -54,4 +54,4 @@ Optional cache of monthly income/expense totals.
 
 ## Isolation
 
-Every financial table has `user_id`. APIs in later phases filter by `request.user`.
+Every financial table has `user_id`. APIs filter by `request.user`.

@@ -172,6 +172,10 @@ try {
   await field("password").fill(password);
   await button("Sign in");
   await wait("Lunch 20");
+  if (process.env.FINSIGHT_SCREENSHOTS === "1") {
+    const { capture } = await import("./screenshots.mjs");
+    await capture(page, go);
+  }
   assert.deepEqual(errors, []);
   console.log(
     "Passed account, refresh, ledger CRUD, CSV, pagination, budgets, ML, layouts, logout and sign-in.",

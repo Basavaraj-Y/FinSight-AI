@@ -122,3 +122,32 @@ Analytics tests cover leap day, year boundaries, missing data, account
 isolation, one-paisa overruns and stale or repeated predictions. Chrome
 checks chart data labels, monthly totals, budget alerts, saved checks and
 switching to an empty month and back.
+
+## Phase 10 release verification · 19 December 2026
+
+| Check | Observation |
+|---|---|
+| Django check, migrate --check and migration drift | Passed |
+| Django tests | 28 passed locally and the same 28 in Compose |
+| ML test_pipeline | Five passed |
+| Fresh source cache | Verified both digests, 4,549 train and 1,245 test rows |
+| Browser test | Passed with an isolated PostgreSQL database and Chrome |
+| Production bundle | Vite build passed |
+| Container checks | Full profile built, migrations applied, Nginx deep link and API health succeeded |
+| Dependencies | pip check passed and npm audit --omit=dev reported zero vulnerabilities |
+| Deployment check | HTTPS simulation with a temporary signing key retained W005 and W021. See [deployment](deployment.md). |
+
+To regenerate the six screenshots, run `FINSIGHT_SCREENSHOTS=1 npm test` in
+frontend. This seeds 243 fictional records in the temporary test database.
+The current month and model output can change. Verify captions and totals
+before rebuilding the report. The PDF generator needs ReportLab, a documentation
+dependency only. From the repository root in a separate Python environment run
+
+```bash
+python -m pip install reportlab==4.4.9
+python docs/build_report.py
+```
+
+The [report](../output/pdf/FinSight-AI.pdf) uses the saved screenshots and
+evaluation results. Pages 3 and 4 contain the architecture, data flow, use cases
+and entity relationships. No institutional cover sheet or signatures are included.
