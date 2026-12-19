@@ -101,12 +101,12 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 7 — React frontend
 
-- [ ] Layout + sidebar
-- [ ] Login, Register, Profile
-- [ ] Dashboard, Transactions, Add Transaction
-- [ ] AI Insights, Expense Prediction, Budgets
-- [ ] Loading / empty / error states
-- [ ] Form validation
+- [x] Layout + sidebar
+- [x] Login, Register, Profile
+- [x] Dashboard, Transactions, Add Transaction
+- [x] AI Insights, Expense Prediction, Budgets
+- [x] Loading / empty / error states
+- [x] Form validation
 
 **Verify:** pages render; production build succeeds
 

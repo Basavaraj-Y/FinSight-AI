@@ -77,3 +77,22 @@ python -m unittest test_pipeline
 
 The integration tests exercise real inference, permissions, manual overrides,
 history, fallback alerts, missing artifacts and forecast eligibility.
+
+## Phase 7
+
+With Node 22 and Google Chrome installed, from the repository root run
+
+```bash
+cd frontend
+npm ci
+npm run build
+npm test
+npm run dev
+```
+
+The browser suite launches an isolated Vite server and headless Chrome. It checks
+nine routes at 1366px and 375px, registration validation, transaction creation,
+editing and deletion, recalculated totals, and a budget overrun. Open the Vite
+URL for manual review. Use sample details only. Reload to restore the preview.
+The two evaluation snapshots can be refreshed after training with
+`npm run sync-reports` from frontend on macOS or Linux.

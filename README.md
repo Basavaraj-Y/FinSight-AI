@@ -6,7 +6,7 @@ B.Tech final-year project: React + Django REST + PostgreSQL + scikit-learn.
 
 ## Current status
 
-**Phase 6 complete.** Authentication, transactions, CSV import and [offline ML experiments](docs/ml_documentation.md) are ready. Django prediction APIs are available. React screens are next. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
+**Phase 7 complete.** Authentication, transactions, CSV import and [offline ML experiments](docs/ml_documentation.md) are ready. Django prediction APIs are available. The React preview uses sample data and offline reports. Sign-in and edits are local previews until Phase 8. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
 
 ## Stack
 
@@ -51,7 +51,7 @@ python manage.py runserver
 
 Health check: [http://localhost:8000/api/health/](http://localhost:8000/api/health/)
 
-Frontend scaffold:
+Frontend preview (open http://127.0.0.1:5173, use sample details only):
 
 ```bash
 cd frontend

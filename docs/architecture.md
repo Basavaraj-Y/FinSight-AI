@@ -21,4 +21,4 @@ Browser  -->  React (port 5173)
 ```
 
 Phase 1 delivered the project skeleton, database schema, and health endpoint.
-Phase 2 added email login and JWT authentication. Phase 3 added user-scoped transaction APIs and CSV imports. Phases 4 and 5 added offline data preparation and model training. Phase 6 connects authenticated Django views to the ML service and prediction history. React screens follow in Phase 7.
+Phase 2 added email login and JWT authentication. Phase 3 added user-scoped transaction APIs and CSV imports. Phases 4 and 5 added offline data preparation and model training. Phase 6 connects authenticated Django views to the ML service and prediction history. Phase 7 provides a nine-screen React preview with in-memory data. Live API wiring follows in Phase 8.

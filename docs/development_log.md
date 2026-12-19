@@ -83,3 +83,16 @@ anomaly and forecast fitting, insufficient-history warnings and prediction
 snapshots. Reused the existing tables. Migration checks, all 23 Django tests
 and five ML tests passed. See [API examples](api_documentation.md#phase-6-prediction-api)
 and [verification commands](testing.md#phase-6). Next is Phase 7 React UI.
+
+## Phase 7 — React frontend preview
+
+Implemented all nine routes, responsive navigation, Recharts cash flow and
+category views, transaction editing and filtering, local budget tracking,
+profile and authentication forms. The dashboard derives values from a fictional
+INR ledger. AI pages use copies of the Phase 5 evaluation reports. Personal
+predictions, JWT authentication and database writes await API integration.
+Preview state resets on reload. Added locally hosted Manrope, Lucide icons
+and Playwright Core for browser tests using installed Chrome.
+
+The production build and [browser suite](testing.md#phase-7) passed at desktop
+and mobile widths. Phase 8 connects the frontend to Django.
