@@ -61,10 +61,10 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 4 — Dataset preparation
 
-- [ ] Synthetic labelled transaction generator
-- [ ] Optional public dataset notes
-- [ ] Preprocessing (clean text, TF-IDF pipeline)
-- [ ] Document synthetic vs real-world data
+- [x] Synthetic labelled transaction generator
+- [x] Optional public dataset notes
+- [x] Preprocessing (clean text, TF-IDF pipeline)
+- [x] Document synthetic vs real-world data
 
 **Verify:** `python generate_data.py` produces train/test CSVs with fixed seed
 

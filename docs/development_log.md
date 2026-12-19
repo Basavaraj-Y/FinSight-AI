@@ -58,3 +58,9 @@ See the [API guide](api_documentation.md#phase-3-transactions) and
 
 PostgreSQL migration checks passed without schema changes. All 16 backend tests
 passed, including seven new API tests. Dataset preparation is next.
+
+## Phase 4 — Data preparation
+
+Added checksum-verified public INR expenses and US consumption data, a seeded
+synthetic ledger and preprocessing. Running generate_data.py produced 4,549
+training and 1,245 test examples. See [sources and commands](ml_documentation.md).

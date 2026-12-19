@@ -47,3 +47,4 @@ postgres_data/
 
 # OS
 Thumbs.db
+backend/ml/saved_models/*.joblib
