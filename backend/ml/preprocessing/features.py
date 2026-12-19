@@ -12,8 +12,8 @@ def clean(text):
 
 def text_features():
     return FeatureUnion([
-        ("words", TfidfVectorizer(preprocessor=clean)),
-        ("fragments", TfidfVectorizer(preprocessor=clean, analyzer="char_wb", ngram_range=(3, 5))),
+        ("words", TfidfVectorizer()),
+        ("fragments", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))),
     ])
 
 

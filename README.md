@@ -6,7 +6,7 @@ B.Tech final-year project: React + Django REST + PostgreSQL + scikit-learn.
 
 ## Current status
 
-**Phase 3 complete.** Authentication, transaction management and CSV import are ready. Dataset preparation is next. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
+**Phase 5 complete.** Authentication, transactions, CSV import and [offline ML experiments](docs/ml_documentation.md) are ready. Django prediction APIs are next. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
 
 ## Stack
 

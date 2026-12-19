@@ -72,12 +72,12 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 5 — Train and evaluate ML models
 
-- [ ] Random Forest Classifier (expense category)
-- [ ] Isolation Forest (unusual spending)
-- [ ] Random Forest Regressor (monthly forecast) + baseline
-- [ ] Chronological split for forecast (no leakage)
-- [ ] Save models with Joblib
-- [ ] Honest metrics (accuracy/precision/recall/F1, MAE/RMSE)
+- [x] Random Forest Classifier (expense category)
+- [x] Isolation Forest (unusual spending)
+- [x] Random Forest Regressor (monthly forecast) + baseline
+- [x] Chronological split for forecast (no leakage)
+- [x] Save models with Joblib
+- [x] Honest metrics (accuracy/precision/recall/F1, MAE/RMSE)
 
 **Verify:** `evaluate_models.py` writes reports from actual test predictions
 

@@ -1,0 +1,184 @@
+{
+  "classification": {
+    "public_inr": {
+      "rows": 43,
+      "accuracy": 0.6976744186046512,
+      "majority_share": 0.5813953488372093,
+      "report": {
+        "Entertainment": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1.0
+        },
+        "Food": {
+          "precision": 0.8636363636363636,
+          "recall": 0.76,
+          "f1-score": 0.8085106382978723,
+          "support": 25.0
+        },
+        "Other": {
+          "precision": 0.2,
+          "recall": 0.5,
+          "f1-score": 0.2857142857142857,
+          "support": 4.0
+        },
+        "Shopping": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1-score": 0.6666666666666666,
+          "support": 2.0
+        },
+        "Transport": {
+          "precision": 1.0,
+          "recall": 0.7272727272727273,
+          "f1-score": 0.8421052631578947,
+          "support": 11.0
+        },
+        "Utilities": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "accuracy": 0.6976744186046512,
+        "macro avg": {
+          "precision": 0.5106060606060606,
+          "recall": 0.41454545454545455,
+          "f1-score": 0.43383280897278653,
+          "support": 43.0
+        },
+        "weighted avg": {
+          "precision": 0.8230443974630021,
+          "recall": 0.6976744186046512,
+          "f1-score": 0.7430724262412587,
+          "support": 43.0
+        }
+      }
+    },
+    "synthetic": {
+      "rows": 1202,
+      "accuracy": 0.9517470881863561,
+      "majority_share": 0.37271214642262895,
+      "report": {
+        "Education": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 47.0
+        },
+        "Entertainment": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 65.0
+        },
+        "Food": {
+          "precision": 0.8811475409836066,
+          "recall": 1.0,
+          "f1-score": 0.9368191721132898,
+          "support": 430.0
+        },
+        "Healthcare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 14.0
+        },
+        "Other": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 55.0
+        },
+        "Rent": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 15.0
+        },
+        "Shopping": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 66.0
+        },
+        "Transport": {
+          "precision": 1.0,
+          "recall": 0.8705357142857143,
+          "f1-score": 0.9307875894988067,
+          "support": 448.0
+        },
+        "Utilities": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 62.0
+        },
+        "accuracy": 0.9517470881863561,
+        "macro avg": {
+          "precision": 0.9867941712204007,
+          "recall": 0.9856150793650795,
+          "f1-score": 0.9852896401791218,
+          "support": 1202.0
+        },
+        "weighted avg": {
+          "precision": 0.9574820654101087,
+          "recall": 0.9517470881863561,
+          "f1-score": 0.9516015674743593,
+          "support": 1202.0
+        }
+      }
+    }
+  },
+  "anomaly": {
+    "public_inr": {
+      "train": 184,
+      "test": 46,
+      "flagged": 2,
+      "max_score": 0.00982159673169325
+    },
+    "synthetic": {
+      "train": 4453,
+      "test": 1115,
+      "flagged": 37,
+      "max_score": 0.11060636103326327,
+      "injected_spikes": {
+        "precision": 0.6486486486486487,
+        "recall": 0.96,
+        "f1-score": 0.7741935483870968,
+        "support": 25.0
+      }
+    }
+  },
+  "forecast": {
+    "synthetic": {
+      "train": 74,
+      "test": 19,
+      "forest": {
+        "mae": 6280.533453390266,
+        "rmse": 8116.690345701405
+      },
+      "baseline": {
+        "mae": 7274.047894736842,
+        "rmse": 8405.22622246202
+      },
+      "next_month": "2026-01-01",
+      "next_estimate": 30250.97
+    },
+    "us_pce": {
+      "train": 456,
+      "test": 115,
+      "forest": {
+        "mae": 30.022926399020086,
+        "rmse": 42.53056210662812
+      },
+      "baseline": {
+        "mae": 39.69043478260874,
+        "rmse": 47.22887473459058
+      },
+      "next_month": "2015-05-01",
+      "next_estimate": 12237.89
+    }
+  }
+}

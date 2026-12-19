@@ -52,3 +52,10 @@ python manage.py test
 
 Tests cover CRUD, filtering, authentication, cross-account isolation, validation
 during partial edits, mixed CSV results and files that must leave no records.
+
+## Phases 4 and 5
+
+Run the [generation, training and evaluation commands](ml_documentation.md)
+before running the five ML tests from backend/ml. These check seeded data,
+disjoint descriptions, saved model predictions, chronological anomaly splits,
+lag features and handling of insufficient or missing monthly data.

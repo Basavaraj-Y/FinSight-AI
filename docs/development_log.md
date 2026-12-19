@@ -64,3 +64,13 @@ passed, including seven new API tests. Dataset preparation is next.
 Added checksum-verified public INR expenses and US consumption data, a seeded
 synthetic ledger and preprocessing. Running generate_data.py produced 4,549
 training and 1,245 test examples. See [sources and commands](ml_documentation.md).
+
+## Phase 5 — Offline training and evaluation
+
+Trained and reloaded a Random Forest text classifier, two Isolation Forests
+and two monthly Random Forest regressors. Saved held-out reports and baseline
+comparisons. Fixed a classifier deserialization issue by cleaning text before
+vectorization. Verified loading from backend/ and passed five ML tests and
+16 Django tests. The public classifier scored 30/43. Real household forecasting
+remains unverified. See [results and limits](ml_documentation.md).
+Phase 6 will connect predictions to Django.
