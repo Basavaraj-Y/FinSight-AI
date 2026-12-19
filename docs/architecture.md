@@ -21,4 +21,4 @@ Browser  -->  React (port 5173)
 ```
 
 Phase 1 delivered the project skeleton, database schema, and health endpoint.
-Auth, CRUD, ML, and UI pages arrive in later phases.
+Phase 2 added email login and JWT authentication. CRUD, ML, and UI pages arrive in later phases.

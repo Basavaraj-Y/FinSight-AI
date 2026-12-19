@@ -17,3 +17,22 @@ Tests covered:
 - Health endpoint
 
 Frontend: `npm run build` in `frontend/`.
+
+## Phase 2
+
+From the repository root with PostgreSQL running and .env configured, run
+
+```bash
+cd backend
+source .venv/bin/activate
+python manage.py migrate
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test accounts.test_auth -v 2
+python manage.py test
+```
+
+The session test registers a user, signs in, reads the protected profile,
+refreshes access, logs out and verifies that refresh now fails with HTTP 401.
+The remaining API tests exercise validation, unauthenticated access and isolation
+between users. Django creates and removes a separate PostgreSQL test database.

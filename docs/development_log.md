@@ -34,3 +34,15 @@ cd ../frontend && npm run build
 - Docker Desktop was **not running** on this machine. Local Homebrew PostgreSQL 18 on port **5432** was used (`finsight` / `finsight`). `docker-compose.yml` remains ready (host port 5433) for when Docker is available.
 
 **Status:** Phase 1 complete. Waiting to start Phase 2 (authentication).
+
+## Phase 2 — Django authentication
+
+Added registration, email login, token refresh, protected profile access and logout.
+Django hashes passwords through create_user. SimpleJWT checks the access token
+and identifies request.user, so the profile endpoint needs no client-supplied user ID.
+The blacklist tables record revoked refresh tokens. The signing key now comes from
+the environment without a hardcoded fallback.
+
+Applied PostgreSQL migrations. Django checks passed with no pending model changes.
+All nine tests passed, including four new authentication tests. The Vite build passed.
+See [testing instructions](testing.md#phase-2). Phase 3 covers transaction management.

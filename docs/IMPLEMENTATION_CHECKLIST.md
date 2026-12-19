@@ -35,13 +35,13 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 2 — Django backend and authentication
 
-- [ ] DRF + SimpleJWT
-- [ ] `POST /api/auth/register/`
-- [ ] `POST /api/auth/login/`
-- [ ] `POST /api/auth/logout/`
-- [ ] `GET/PATCH /api/auth/profile/`
-- [ ] Password hashing (Django default PBKDF2/Argon2)
-- [ ] Authentication tests
+- [x] DRF + SimpleJWT
+- [x] `POST /api/auth/register/`
+- [x] `POST /api/auth/login/`
+- [x] `POST /api/auth/logout/`
+- [x] `GET/PATCH /api/auth/profile/`
+- [x] Password hashing (Django default PBKDF2/Argon2)
+- [x] Authentication tests
 
 **Verify:** register → login → access protected endpoint → logout
 

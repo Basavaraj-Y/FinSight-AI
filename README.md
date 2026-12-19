@@ -6,7 +6,7 @@ B.Tech final-year project: React + Django REST + PostgreSQL + scikit-learn.
 
 ## Current status
 
-**Phase 1 complete (setup + database).** Auth, transactions, ML, and the full dashboard are implemented in later phases. See [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
+**Phase 2 complete.** The Django authentication API is ready. Transaction management is next. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
 
 ## Stack
 
@@ -17,14 +17,18 @@ B.Tech final-year project: React + Django REST + PostgreSQL + scikit-learn.
 | Database | PostgreSQL 16 (Docker, port 5433) |
 | ML | scikit-learn, Pandas, NumPy, Joblib |
 
-## Quick start (Phase 1)
+## Quick start
 
 Requires Python 3.12, Node 22+, and PostgreSQL.
 
 **Database:** this machine already had Homebrew PostgreSQL on port 5432, so Phase 1 used a local `finsight` database. If you prefer Docker, start Docker Desktop and set `POSTGRES_PORT=5433`, then `docker compose up -d db`.
 
 ```bash
-cp .env.example .env
+# Only for a new checkout. Preserve existing local settings.
+if [ ! -f .env ]; then
+  cp .env.example .env
+  python3.12 -c 'import secrets, pathlib; p = pathlib.Path(".env"); p.write_text(p.read_text().replace("DJANGO_SECRET_KEY=", "DJANGO_SECRET_KEY=" + secrets.token_urlsafe(48)))'
+fi
 # Optional: docker compose up -d db
 
 python3.12 -m venv backend/.venv
