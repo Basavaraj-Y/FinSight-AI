@@ -1,0 +1,24 @@
+# System architecture
+
+FinSight AI is a three-tier web application:
+
+1. **React (Vite)** — dashboard UI, charts, forms.
+2. **Django REST Framework** — JSON APIs, authentication, validation.
+3. **PostgreSQL** — durable store for users, transactions, budgets, and prediction history.
+4. **Scikit-learn models** — trained offline, saved with Joblib, loaded by `ai_engine` at request time.
+
+```
+Browser  -->  React (port 5173)
+                |
+                |  JSON + JWT
+                v
+           Django API (port 8000)
+                |
+        +-------+--------+
+        v                v
+   PostgreSQL        Joblib models
+   (Docker :5433)    (backend/ml/saved_models)
+```
+
+Phase 1 delivered the project skeleton, database schema, and health endpoint.
+Auth, CRUD, ML, and UI pages arrive in later phases.

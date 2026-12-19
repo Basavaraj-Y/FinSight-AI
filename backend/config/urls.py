@@ -1,0 +1,14 @@
+from django.contrib import admin
+from django.http import JsonResponse
+from django.urls import path
+
+
+def health(_request):
+    """Simple liveness check used in Phase 1 before API apps exist."""
+    return JsonResponse({"status": "ok", "service": "finsight-ai"})
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/health/", health),
+]

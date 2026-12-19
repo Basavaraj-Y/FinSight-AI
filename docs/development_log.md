@@ -1,0 +1,36 @@
+# Development log
+
+## 2026-12-19 — Phase 1: Project setup and database
+
+**What was done**
+
+- Inspected the empty Git workspace.
+- Confirmed Python 3.12, Node 22, Docker Compose, and a host PostgreSQL already bound to port 5432.
+- Chose Docker PostgreSQL on **host port 5433** to avoid clashing with the existing local server.
+- Created repository layout: `backend/`, `frontend/`, `docs/`, `backend/ml/`.
+- Added Django 5 project `config` with apps `accounts`, `transactions`, `analytics`, `budgets`, `ai_engine`.
+- Defined models: custom `User`, `Category`, `Transaction`, `Budget`, `PredictionHistory`, `MonthlyAnalytics`.
+- Seeded default INR-oriented income/expense categories via a data migration.
+- Scaffolded Vite + React + Tailwind.
+- Added Docker Compose, `.env.example`, and Phase 1 tests.
+
+**How to verify**
+
+```bash
+docker compose up -d db
+cd backend && source .venv/bin/activate
+python manage.py migrate
+python manage.py check
+python manage.py test
+cd ../frontend && npm run build
+```
+
+**Verification (2026-12-19)**
+
+- `python manage.py migrate` — applied, including category seed (15 rows).
+- `python manage.py check` — 0 issues.
+- `python manage.py test` — 5 tests OK.
+- `npm run build` — Vite production build succeeded.
+- Docker Desktop was **not running** on this machine. Local Homebrew PostgreSQL 18 on port **5432** was used (`finsight` / `finsight`). `docker-compose.yml` remains ready (host port 5433) for when Docker is available.
+
+**Status:** Phase 1 complete. Waiting to start Phase 2 (authentication).
