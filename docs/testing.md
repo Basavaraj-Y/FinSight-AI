@@ -102,3 +102,23 @@ pagination, transaction CRUD, persistent budget changes, all prediction routes,
 desktop and mobile layouts, logout and sign-in. The tests generate their own
 records. To update the synthetic benchmark chart after retraining, run
 `npm run sync-reports` from frontend.
+
+## Phase 9 analytics
+
+From the project root run the following commands sequentially with PostgreSQL
+running and local models prepared.
+
+```bash
+cd backend
+source .venv/bin/activate
+python manage.py test analytics -v 2
+python manage.py test
+cd ../frontend
+npm run build
+npm test
+```
+
+Analytics tests cover leap day, year boundaries, missing data, account
+isolation, one-paisa overruns and stale or repeated predictions. Chrome
+checks chart data labels, monthly totals, budget alerts, saved checks and
+switching to an empty month and back.

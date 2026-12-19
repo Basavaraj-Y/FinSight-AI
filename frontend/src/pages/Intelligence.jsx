@@ -1,3 +1,6 @@
+import { useAnalytics } from "../hooks/useAnalytics";
+import AnalyticsStatus from "../components/AnalyticsStatus";
+import { current, monthKey } from "../data";
 import {
   LineChart,
   Line,
@@ -115,6 +118,56 @@ function Check({ expenses }) {
     </section>
   );
 }
+function Comparison({ data }) {
+  return (
+    <div className="plot">
+      <ResponsiveContainer>
+        <LineChart data={data} margin={{ top: 20, right: 20 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis
+            dataKey="month"
+            tickFormatter={(v) => v.slice(0, 7)}
+            minTickGap={28}
+          />
+          <YAxis tickFormatter={(v) => "₹" + v / 1000 + "k"} />
+          <Tooltip formatter={money} />
+          <Legend />
+          {["Actual", "Predicted"].map((k, i) => (
+            <Line key={k} dataKey={k} strokeWidth={2} stroke={colors[i]} />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+function PersonalHistory() {
+  const state = useAnalytics(monthKey(current, -1), "monthly");
+  if (!state.data) return <AnalyticsStatus {...state} />;
+  const history = state.data.monthly.map((r) => ({
+    month: r.month,
+    Actual: r.count ? r.expense : null,
+    Predicted: r.predicted,
+  }));
+  return (
+    <section className="mb-5">
+      <h3>Your actual vs predicted spending</h3>
+      {history.some((r) => r.Predicted !== null && r.Actual !== null) ? (
+        <>
+          <p>
+            Last 12 completed months. Gaps indicate missing entries or
+            forecasts.
+          </p>
+          <Comparison data={history} />
+        </>
+      ) : (
+        <p>
+          Comparisons appear after a forecast month ends and you have recorded
+          transactions for it.
+        </p>
+      )}
+    </section>
+  );
+}
 function Forecast() {
   const [result, setResult] = useState(null),
     [error, fail] = useState("");
@@ -171,7 +224,10 @@ export default function Intelligence({ page, rows }) {
           <Check expenses={rows.filter((r) => r.type === "expense")} />
         </div>
       ) : (
-        <Forecast />
+        <>
+          <Forecast />
+          <PersonalHistory />
+        </>
       )}
       {metrics ? (
         <Evaluation page={page} metrics={metrics} />
@@ -238,24 +294,7 @@ function Evaluation({ page, metrics }) {
       <section>
         <h3>Actual vs predicted spending · Synthetic INR benchmark</h3>
         <p>Random Forest monthly estimates on held-out data</p>
-        <div className="plot">
-          <ResponsiveContainer>
-            <LineChart data={data} margin={{ top: 20, right: 20 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="month"
-                tickFormatter={(v) => v.slice(0, 7)}
-                minTickGap={28}
-              />
-              <YAxis tickFormatter={(v) => "₹" + v / 1000 + "k"} />
-              <Tooltip formatter={money} />
-              <Legend />
-              {["Actual", "Predicted"].map((k, i) => (
-                <Line key={k} dataKey={k} strokeWidth={2} stroke={colors[i]} />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <Comparison data={data} />
         <p>
           Mean absolute error was {money(forecast.synthetic.forest.mae)}{" "}
           compared with {money(forecast.synthetic.baseline.mae)} for the

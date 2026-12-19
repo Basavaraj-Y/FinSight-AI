@@ -110,3 +110,16 @@ Verified 24 Django tests, the production build, and a Chrome integration test
 using a temporary database. Verified the running Vite origin can read Django's
 401 response for a protected endpoint without a token. No schema changes.
 See [browser test instructions](testing.md#phase-8-browser-integration).
+
+## Phase 9 — Analytics, budget utilization and insights
+
+Added four authenticated analytics endpoints backed by live aggregates.
+Connected the dashboard, budget bars and personal forecast history to these
+responses. Monthly insights show spending changes, leading categories,
+overruns and previously checked unusual expenses. Kept synthetic benchmark
+results separate. No database schema changes.
+
+All 28 Django tests, the production build and the Chrome integration suite
+passed. Verified all four local analytics routes return 401 without credentials.
+See [analytics API](api_documentation.md#phase-9-analytics) and
+[verification commands](testing.md#phase-9-analytics). Phase 10 remains.

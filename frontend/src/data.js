@@ -43,20 +43,3 @@ export const label = (month, short = false) =>
     "en-US",
     short ? { month: "short" } : { month: "long", year: "numeric" },
   );
-export const total = (rows) =>
-  rows.reduce((sum, row) => sum + Math.round(row.amount * 100), 0) / 100;
-export function summary(rows, month) {
-  const items = rows.filter((r) => r.date.startsWith(month));
-  const income = total(items.filter((r) => r.type === "income"));
-  const expenses = items.filter((r) => r.type === "expense");
-  const expense = total(expenses);
-  const balance = income - expense;
-  return {
-    items,
-    income,
-    expenses,
-    expense,
-    balance,
-    rate: income ? (balance / income) * 100 : null,
-  };
-}

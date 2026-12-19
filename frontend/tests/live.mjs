@@ -76,6 +76,8 @@ try {
   await wait("Rent · UPI");
   await click("Dashboard");
   await wait("−₹84");
+  await wait("Rent accounted for 100%");
+  await wait("Ledger balance through");
   await click("Manage");
   await field("amount").fill("10");
   await button("Save budget");
@@ -123,8 +125,22 @@ try {
   await button("Check expense");
   await wait("Score");
   await wait("Public INR");
+  await click("Dashboard");
+  await wait("out of 1 checked");
+  await wait("Overall budget exceeded by ₹740");
+  await wait("Food accounted for 100%");
+  const month = page.getByRole("combobox", { name: "Month", exact: true });
+  await month.selectOption({ index: 1 });
+  await wait("No transactions found.");
+  assert.equal(
+    await page.getByText("Overall budget exceeded by ₹740").count(),
+    0,
+  );
+  await month.selectOption({ index: 0 });
+  await wait("Overall budget exceeded by ₹740");
   await click("Expense Prediction");
   await wait("24 consecutive");
+  await wait("Comparisons appear");
   for (const width of [1366, 375]) {
     await page.setViewportSize({ width, height: 830 });
     for (const path of [
@@ -137,6 +153,7 @@ try {
       "profile",
     ]) {
       await go(path);
+      if (path === "") await wait("Monthly insights");
       assert.equal(
         await page.evaluate(() => document.body.scrollWidth > innerWidth),
         false,

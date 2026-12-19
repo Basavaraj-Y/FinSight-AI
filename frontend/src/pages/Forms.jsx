@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Header, Period, Add, Brand } from "../App";
-import { payments, summary, today, current } from "../data";
+import { payments, today, current } from "../data";
 import {
   api,
   login as signIn,
@@ -10,6 +10,8 @@ import {
   transaction,
   ledger,
 } from "../services/api";
+import { useAnalytics } from "../hooks/useAnalytics";
+import AnalyticsStatus from "../components/AnalyticsStatus";
 import { Ledger, Bars } from "./Dashboard";
 function ImportCSV({ setRows, setMonth }) {
   const [busy, setBusy] = useState(false),
@@ -352,8 +354,9 @@ export function Editor({ month, setMonth, rows, setRows, categories }) {
   );
 }
 export function Budgets(props) {
-  const { month, limits, budgets, setBudgets, categories, rows } = props,
+  const { month, limits, budgets, setBudgets, categories } = props,
     active = limits[month] || {};
+  const status = useAnalytics(month, "categories", budgets);
   const [name, select] = useState("Overall");
   const [busy, setBusy] = useState(false),
     [error, fail] = useState("");
@@ -395,8 +398,10 @@ export function Budgets(props) {
       <div className="panels">
         <section>
           <h3>Monthly limits</h3>
-          {Object.keys(active).length ? (
-            <Bars limits={active} expenses={summary(rows, month).expenses} />
+          {!status.data ? (
+            <AnalyticsStatus {...status} />
+          ) : status.data.categories.budgets.length ? (
+            <Bars budgets={status.data.categories.budgets} />
           ) : (
             <p className="empty">Set a limit to track spending.</p>
           )}

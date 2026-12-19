@@ -6,7 +6,7 @@ B.Tech final-year project: React + Django REST + PostgreSQL + scikit-learn.
 
 ## Current status
 
-**Phase 8 complete.** React now uses Django for authentication, profiles, transactions, CSV import, budget limits and ML predictions. The dashboard calculates monthly totals from your saved transactions. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
+**Phase 9 complete.** React now uses Django for authentication, profiles, transactions, CSV import, budget limits and ML predictions. Django computes monthly totals, budget usage and spending insights for the dashboard. Personal forecast comparisons use saved predictions. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
 
 ## Stack
 

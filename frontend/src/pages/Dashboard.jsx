@@ -1,3 +1,6 @@
+import { useAnalytics } from "../hooks/useAnalytics";
+import AnalyticsStatus from "../components/AnalyticsStatus";
+import { transaction } from "../services/api";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -29,15 +32,7 @@ import {
   Cell,
 } from "recharts";
 import { Header, Period, Add } from "../App";
-import {
-  payments,
-  money,
-  monthKey,
-  label,
-  summary,
-  total,
-  colors,
-} from "../data";
+import { current, payments, money, label, colors } from "../data";
 const icons = {
   Food: Utensils,
   Shopping: ShoppingBag,
@@ -81,35 +76,39 @@ export function Ledger({ items }) {
     </div>
   );
 }
-export function Bars({ limits, expenses }) {
-  return Object.entries(limits).map(([name, max], i) => {
-    const spent = total(
-      expenses.filter((r) => name === "Overall" || r.category === name),
-    );
-    const percent = (spent / max) * 100;
-    return (
-      <div key={name} className="bar">
-        <div className="between">
-          <b>{name}</b>
-          <span className={percent > 100 ? "red" : ""}>
-            {percent > 100 ? "Exceeded · " : ""}
-            {Math.round(percent)}%
-          </span>
+export function Bars({ budgets }) {
+  return budgets.map(
+    (
+      { name, amount: max, spent, utilization: percent, exceeded, remaining },
+      i,
+    ) => {
+      return (
+        <div key={name} className="bar">
+          <div className="between">
+            <b>{name}</b>
+            <span className={exceeded ? "red" : ""}>
+              {exceeded ? "Exceeded · " : ""}
+              {percent}%
+            </span>
+          </div>
+          <div className="track">
+            <div
+              style={{
+                width: Math.min(100, percent) + "%",
+                background: exceeded ? "#e05260" : colors[i % colors.length],
+              }}
+            />
+          </div>
+          <p>
+            {money(spent)} of {money(max)}
+            {exceeded && (
+              <strong className="red"> · {money(-remaining)} over</strong>
+            )}
+          </p>
         </div>
-        <div className="track">
-          <div
-            style={{
-              width: Math.min(100, percent) + "%",
-              background: percent > 100 ? "#e05260" : colors[i % colors.length],
-            }}
-          />
-        </div>
-        <p>
-          {money(spent)} of {money(max)}
-        </p>
-      </div>
-    );
-  });
+      );
+    },
+  );
 }
 function Metric({ name, Icon, value, base, index }) {
   const change = base ? (100 * (value - base)) / Math.abs(base) : null;
@@ -145,13 +144,13 @@ function Metric({ name, Icon, value, base, index }) {
     </section>
   );
 }
-function Flow({ month, rows }) {
+function Flow({ monthly }) {
   const [range, setRange] = useState(6);
-  const data = Array.from({ length: range }, (_, i) => {
-    const m = monthKey(month, i - range + 1),
-      s = summary(rows, m);
-    return { name: label(m, true), Income: s.income, Expenses: s.expense };
-  });
+  const data = monthly.slice(-range).map((r) => ({
+    name: label(r.month, true),
+    Income: r.income,
+    Expenses: r.expense,
+  }));
   return (
     <section>
       <div className="between">
@@ -232,14 +231,9 @@ function Flow({ month, rows }) {
     </section>
   );
 }
-function Breakdown({ expenses, expense }) {
+function Breakdown({ categories, expense }) {
   const [hover, setHover] = useState(null);
-  const data = [...new Set(expenses.map((r) => r.category))]
-    .map((name) => ({
-      name,
-      value: total(expenses.filter((r) => r.category === name)),
-    }))
-    .sort((a, b) => b.value - a.value);
+  const data = [...categories];
   if (data.length > 5)
     data.splice(4, Infinity, {
       name: "Remaining",
@@ -301,22 +295,116 @@ function Breakdown({ expenses, expense }) {
     </section>
   );
 }
+function Highlights({ insights, budgets, month }) {
+  const {
+    expense_change: delta,
+    change_percent: change,
+    top_category: top,
+    top_share: share,
+    alerts,
+    checked,
+  } = insights;
+  const exceeded = budgets.filter((b) => b.exceeded);
+  return (
+    <section className="highlights">
+      <div className="between">
+        <h3>Monthly insights</h3>
+        <Link to="/insights">
+          Check an expense <ArrowRight size={15} />
+        </Link>
+      </div>
+      <div className="highlights-grid">
+        <div>
+          <b>
+            {month === current
+              ? "Month to date vs last month"
+              : "Spending change"}
+          </b>
+          <p>
+            {delta === null ? (
+              "Two months of entries needed."
+            ) : delta === 0 ? (
+              "Same spending as last month."
+            ) : (
+              <>
+                {money(Math.abs(delta))} {delta > 0 ? "more" : "less"} than the
+                previous month
+                {change !== null ? " (" + Math.abs(change) + "%)" : ""}.
+              </>
+            )}
+          </p>
+        </div>
+        <div>
+          <b>Top category</b>
+          <p>
+            {top ? (
+              <>
+                {top.name} accounted for {share}% of spending (
+                {money(top.value)}).
+              </>
+            ) : (
+              "No expenses recorded."
+            )}
+          </p>
+        </div>
+        <div>
+          <b>Spending checks</b>
+          <p>
+            {checked
+              ? alerts.length + " unusual out of " + checked + " checked."
+              : "No saved checks for these expenses."}
+          </p>
+        </div>
+      </div>
+      {exceeded.map((b) => (
+        <Link className="notice red" key={b.id} to="/budgets">
+          {b.name} budget exceeded by {money(-b.remaining)}
+        </Link>
+      ))}
+      {alerts.map((a) => (
+        <Link
+          className="notice"
+          key={a.transaction_id}
+          to={"/transactions/" + a.transaction_id}
+        >
+          <b>
+            Unusual spending · {a.description} · {money(a.amount)}
+          </b>
+          <p>
+            {a.explanation} {a.warning}
+          </p>
+        </Link>
+      ))}
+    </section>
+  );
+}
 export default function Dashboard(props) {
-  const { month, rows, limits } = props;
-  const now = summary(rows, month),
-    prev = summary(rows, monthKey(month, -1));
+  const { month } = props;
+  const state = useAnalytics(month, "summary monthly categories insights");
+  const heading = (
+    <Header title="Dashboard" subtitle="Your financial overview for the month.">
+      <Period {...props} />
+      <Add />
+    </Header>
+  );
+  if (!state.data)
+    return (
+      <>
+        {heading}
+        <section>
+          <AnalyticsStatus {...state} />
+        </section>
+      </>
+    );
+  const { summary, monthly, categories, insights } = state.data;
+  const { current: now, previous: prev } = summary;
+  const { budgets } = categories;
   return (
     <>
-      <Header
-        title="Dashboard"
-        subtitle="Your financial overview for the month."
-      >
-        <Period {...props} />
-        <Add />
-      </Header>
+      {heading}
       <div className="metrics">
         {[
-          ["Net balance", Wallet, "balance"],
+          ["Net savings", Wallet, "balance"],
           ["Total income", ArrowDownLeft, "income"],
           ["Total expenses", ArrowUpRight, "expense"],
           ["Savings rate", PiggyBank, "rate"],
@@ -327,13 +415,23 @@ export default function Dashboard(props) {
             Icon={Icon}
             index={i}
             value={now[k]}
-            base={prev[k]}
+            base={now.count && prev.count ? prev[k] : null}
           />
         ))}
       </div>
+      <p className="ledger-note">
+        Ledger balance through {label(month)}{" "}
+        <strong>{money(summary.ledger_balance)}</strong> · {now.count}{" "}
+        {now.count === 1 ? "transaction" : "transactions"} this month
+      </p>
       <div className="panels">
-        <Flow {...props} />
-        <Breakdown key={month} {...now} />
+        <Flow monthly={monthly} />
+        <Breakdown
+          key={month}
+          categories={categories.categories}
+          expense={now.expense}
+        />
+        <Highlights insights={insights} budgets={budgets} month={month} />
         <section>
           <div className="between">
             <h3>Recent transactions</h3>
@@ -341,7 +439,7 @@ export default function Dashboard(props) {
               View all <ArrowRight size={15} />
             </Link>
           </div>
-          <Ledger items={now.items.slice(0, 5)} />
+          <Ledger items={summary.recent.map(transaction)} />
         </section>
         <section>
           <div className="between">
@@ -350,8 +448,8 @@ export default function Dashboard(props) {
               Manage <ArrowRight size={15} />
             </Link>
           </div>
-          {Object.keys(limits[month] || {}).length ? (
-            <Bars limits={limits[month]} expenses={now.expenses} />
+          {budgets.length ? (
+            <Bars budgets={budgets} />
           ) : (
             <p className="empty">No budgets set for this month.</p>
           )}

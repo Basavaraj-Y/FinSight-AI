@@ -135,6 +135,34 @@ Use null for the overall limit or an expense category ID. Each account can
 have one overall limit and one per expense category for a given month.
 GET, PATCH, PUT and DELETE /api/budgets/{id}/ act only on the caller's limits.
 Responses include category_name. Invalid amounts, income categories or duplicate
-limits return 400. Utilization and exceeded flags are calculated by React.
+limits return 400.
 
-Phase 9 covers analytics endpoints and server-side budget summaries.
+## Phase 9 analytics
+
+All four GET endpoints require a bearer token and use the authenticated
+account. Pass `?month=2026-02` or omit it for the current India calendar
+month. Invalid months and invalid timeline lengths return 400.
+
+| Route | Response |
+|---|---|
+| /api/analytics/summary/ | Current and previous month totals, cumulative ledger balance, currency and up to five recent transactions |
+| /api/analytics/monthly/ | Chronological series ending in the selected month. Use `months=1` through `36`, default 12 |
+| /api/analytics/categories/ | Expense categories sorted by spending, their shares and budget utilization |
+| /api/analytics/insights/ | Leading expense category, monthly spending change, count of checked expenses and saved unusual spending alerts |
+
+Monthly balance is recorded income minus expenses. Savings rate divides that
+balance by income and is null without income. Ledger balance accumulates
+records through the end of the selected month, including any dated ahead
+within that month. It does not include unrecorded opening balances. The
+current month comparison uses recorded entries against the full previous
+month. Missing activity gives zero recorded totals and a count of zero.
+
+Budget remaining equals the limit minus applicable spending. Exceeded means
+spending strictly above the limit, even by one paisa. Percentages are rounded
+to two decimal places. Overall and category limits are independent.
+
+Alerts use the latest saved anomaly check for each expense since its last
+edit. Recheck edited expenses from AI Insights. The dashboard does not run
+new model calls. The monthly predicted field uses the latest saved forecast
+for the target month or null. The personal chart covers completed months
+with actual entries and saved predictions. Missing forecasts stay blank.

@@ -125,10 +125,10 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 9 — Analytics, budgets, insights
 
-- [ ] Summary / monthly / category / insights APIs
-- [ ] Budget CRUD + utilisation + exceeded flags
-- [ ] Recharts dashboard
-- [ ] Insights derived only from DB + model outputs
+- [x] Summary / monthly / category / insights APIs
+- [x] Budget CRUD + utilisation + exceeded flags
+- [x] Recharts dashboard
+- [x] Insights derived only from DB + model outputs
 
 **Verify:** dashboard numbers match transaction aggregates
 

@@ -28,7 +28,9 @@ responses share one refresh request. Each request retries at most once. An
 invalid refresh token sends the user back to sign-in. Signing out clears local
 state even if server revocation fails. The sign-in page reports that failure.
 
-React currently fetches all transaction and budget pages and computes the
-dashboard and filters locally. This can slow down large accounts. Phase 9
-covers server-side aggregates. The synthetic benchmark line chart remains
-a static evaluation snapshot, separate from the user's live forecast.
+Phase 9 computes dashboard values from PostgreSQL using Django ORM sums,
+monthly groups and user-scoped prediction history. No snapshot refresh is
+required. The React client cancels obsolete month requests. The workspace
+still loads all paginated records for transaction search and editing, which
+can slow startup for large accounts. The personal comparison chart and the
+separate synthetic benchmark have distinct sources.
