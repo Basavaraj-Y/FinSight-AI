@@ -10,7 +10,8 @@ import {
 } from "recharts";
 import { Header } from "../App";
 import { money, colors } from "../data";
-import metrics from "../assets/metrics.json";
+import { useState, useEffect } from "react";
+import { api, message } from "../services/api";
 import csv from "../assets/synthetic_forecast.csv?raw";
 const data = csv
   .trim()
@@ -20,15 +21,176 @@ const data = csv
     const [month, actual, predicted] = line.split(",");
     return { month, Actual: +actual, Predicted: +predicted };
   });
-export default function Intelligence({ page }) {
+function Check({ expenses }) {
+  const classify = !expenses;
+  const [result, setResult] = useState(null),
+    [busy, setBusy] = useState(false),
+    [error, fail] = useState("");
+  async function check(e) {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);
+    fail("");
+    setResult(null);
+    try {
+      const { data } = await api.post(
+        classify ? "ai/classify/" : "ai/detect-anomalies/",
+        payload,
+      );
+      setResult(data);
+    } catch (err) {
+      fail(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section>
+      <h3>
+        {classify
+          ? "Suggest an expense category"
+          : "Check for unusual spending"}
+      </h3>
+      {expenses?.length === 0 ? (
+        <p>Add an expense to check its amount.</p>
+      ) : (
+        <form
+          onSubmit={check}
+          onChange={() => {
+            fail("");
+            setResult(null);
+          }}
+        >
+          <fieldset disabled={busy} className="grid gap-3 min-w-0">
+            {classify ? (
+              <label>
+                Description
+                <input
+                  required
+                  maxLength={255}
+                  name="description"
+                  placeholder="Metro ticket"
+                />
+              </label>
+            ) : (
+              <label>
+                Expense
+                <select name="transaction_id">
+                  {expenses.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.date} · {r.description} · {money(r.amount)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button className="primary">
+              {classify ? "Suggest category" : "Check expense"}
+            </button>
+          </fieldset>
+          {error && <p role="alert">{error}</p>}
+          {result && (
+            <div role="status">
+              {classify ? (
+                <b>
+                  {result.category} · {(100 * result.confidence).toFixed(1)}%
+                  model confidence
+                </b>
+              ) : (
+                <>
+                  <b>
+                    {result.status === "unusual"
+                      ? "Unusual spending"
+                      : "Normal spending"}{" "}
+                    · Score {result.score.toFixed(4)}
+                  </b>
+                  <p>{result.explanation}</p>
+                  <p>{result.warning || "Based on your earlier expenses."}</p>
+                </>
+              )}
+            </div>
+          )}
+        </form>
+      )}
+    </section>
+  );
+}
+function Forecast() {
+  const [result, setResult] = useState(null),
+    [error, fail] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    api
+      .get("ai/forecast/", { signal: controller.signal })
+      .then(({ data }) => setResult(data))
+      .catch((err) => {
+        if (!controller.signal.aborted) fail(message(err));
+      });
+    return () => controller.abort();
+  }, []);
+  return (
+    <section className="mb-5">
+      <h3>Personal forecast {result?.month}</h3>
+      {result ? (
+        <>
+          {result.predicted_expenses !== null && (
+            <h2>{money(result.predicted_expenses)}</h2>
+          )}
+          <p>
+            {result.history_months} consecutive months recorded.{" "}
+            {result.warning}
+          </p>
+        </>
+      ) : (
+        <p>{error || "Loading forecast…"}</p>
+      )}
+    </section>
+  );
+}
+export default function Intelligence({ page, rows }) {
+  const [metrics, setMetrics] = useState(null);
+  useEffect(() => {
+    api
+      .get("ai/model-metrics/")
+      .then(({ data }) => setMetrics(data))
+      .catch(() => setMetrics(false));
+  }, []);
+  return (
+    <>
+      <Header
+        title={page === "insights" ? "AI Insights" : "Expense Prediction"}
+        subtitle={
+          page === "insights"
+            ? "Review a description or check a saved expense."
+            : "Next month’s estimate based on your completed months."
+        }
+      />
+      {page === "insights" ? (
+        <div className="panels mb-5">
+          <Check />
+          <Check expenses={rows.filter((r) => r.type === "expense")} />
+        </div>
+      ) : (
+        <Forecast />
+      )}
+      {metrics ? (
+        <Evaluation page={page} metrics={metrics} />
+      ) : (
+        <p>
+          {metrics === false
+            ? "Model evaluation unavailable."
+            : "Loading model evaluation…"}
+        </p>
+      )}
+    </>
+  );
+}
+function Evaluation({ page, metrics }) {
   const { classification, anomaly, forecast } = metrics;
   if (page === "insights")
     return (
       <>
-        <Header
-          title="AI Insights"
-          subtitle="Offline model evaluation · Personal insights require a connected account."
-        />
+        <h3 className="mb-3">Model evaluation · Historical test data</h3>
         <div className="panels">
           <section>
             <h3>Expense classification</h3>
@@ -73,12 +235,8 @@ export default function Intelligence({ page }) {
     );
   return (
     <>
-      <Header
-        title="Expense Prediction"
-        subtitle="Historical model evaluation · Synthetic INR expenses"
-      />
       <section>
-        <h3>Actual vs predicted spending</h3>
+        <h3>Actual vs predicted spending · Synthetic INR benchmark</h3>
         <p>Random Forest monthly estimates on held-out data</p>
         <div className="plot">
           <ResponsiveContainer>
@@ -102,13 +260,6 @@ export default function Intelligence({ page }) {
           Mean absolute error was {money(forecast.synthetic.forest.mae)}{" "}
           compared with {money(forecast.synthetic.baseline.mae)} for the
           previous-month baseline.
-        </p>
-      </section>
-      <section className="mt-5">
-        <h3>Personal forecast unavailable</h3>
-        <p>
-          Forecasting requires a connected account with 24 consecutive completed
-          months of expenses. Preview transactions are excluded.
         </p>
       </section>
     </>

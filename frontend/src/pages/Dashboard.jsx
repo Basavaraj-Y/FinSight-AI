@@ -29,7 +29,15 @@ import {
   Cell,
 } from "recharts";
 import { Header, Period, Add } from "../App";
-import { money, monthKey, label, summary, total, colors } from "../data";
+import {
+  payments,
+  money,
+  monthKey,
+  label,
+  summary,
+  total,
+  colors,
+} from "../data";
 const icons = {
   Food: Utensils,
   Shopping: ShoppingBag,
@@ -53,7 +61,8 @@ export function Ledger({ items }) {
             <div>
               {r.description}
               <p>
-                {r.category} · {r.payment}
+                {r.category} · {payments[r.payment]}
+                {r.is_ai_classified ? " · AI" : ""}
               </p>
             </div>
             <time>
@@ -298,7 +307,10 @@ export default function Dashboard(props) {
     prev = summary(rows, monthKey(month, -1));
   return (
     <>
-      <Header title="Dashboard" subtitle="Monthly overview · Sample data">
+      <Header
+        title="Dashboard"
+        subtitle="Your financial overview for the month."
+      >
         <Period {...props} />
         <Add />
       </Header>

@@ -1,8 +1,88 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Header, Period, Add, Brand } from "../App";
-import { categories, payments, summary, today, current, months } from "../data";
+import { payments, summary, today, current } from "../data";
+import {
+  api,
+  login as signIn,
+  account,
+  message,
+  transaction,
+  ledger,
+} from "../services/api";
 import { Ledger, Bars } from "./Dashboard";
+function ImportCSV({ setRows, setMonth }) {
+  const [busy, setBusy] = useState(false),
+    [report, show] = useState(null),
+    [error, fail] = useState("");
+  async function upload(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setBusy(true);
+    fail("");
+    show(null);
+    try {
+      const { data } = await api.post(
+        "transactions/import/",
+        new FormData(form),
+      );
+      show(data);
+      form.reset();
+      try {
+        const items = await ledger();
+        setRows(items);
+        if (items.length)
+          setMonth(
+            items.reduce((a, b) => (a.id > b.id ? a : b)).date.slice(0, 7),
+          );
+      } catch {
+        fail("Import saved. Reload the page to refresh the ledger.");
+      }
+    } catch (err) {
+      if (err.response?.data?.errors) show(err.response.data);
+      else fail(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <details className="mb-5">
+      <summary className="cursor-pointer font-bold">Import CSV</summary>
+      <p>
+        UTF-8 · 500 rows · 1 MiB maximum. Required columns: description, amount,
+        transaction_type, category, transaction_date. Use category names and
+        YYYY-MM-DD dates. Optional: payment_method, notes. Repeated rows create
+        duplicates.
+      </p>
+      <form onSubmit={upload}>
+        <input
+          name="file"
+          aria-label="CSV file"
+          type="file"
+          accept=".csv"
+          required
+        />
+        <button className="primary" disabled={busy}>
+          {busy ? "Importing…" : "Upload CSV"}
+        </button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {report && (
+        <div role="status">
+          {report.imported} imported · {report.rejected} rejected
+          {report.errors.map((r) => (
+            <p key={r.row}>
+              Row {r.row} ·{" "}
+              {Object.entries(r.errors)
+                .map(([field, v]) => field + ": " + v)
+                .join(" · ")}
+            </p>
+          ))}
+        </div>
+      )}
+    </details>
+  );
+}
 export function Transactions(props) {
   const [q, search] = useState(""),
     [type, setType] = useState(""),
@@ -33,6 +113,7 @@ export function Transactions(props) {
         <Add />
       </Header>
       <section>
+        <ImportCSV setRows={props.setRows} setMonth={props.setMonth} />
         <div className="filters">
           <input
             aria-label="Search"
@@ -58,9 +139,12 @@ export function Transactions(props) {
             onChange={(e) => setCat(e.target.value)}
           >
             <option value="">All categories</option>
-            {(categories[type] || Object.values(categories).flat()).map((c) => (
-              <option key={c}>{c}</option>
-            ))}
+            {props.categories
+              .filter((c) => !type || c.kind === type)
+              .map((c) => c.name)
+              .map((c) => (
+                <option key={c}>{c}</option>
+              ))}
           </select>
           <input
             aria-label="Filter by day"
@@ -70,8 +154,6 @@ export function Transactions(props) {
               setDay(e.target.value);
               if (e.target.value) props.setMonth(e.target.value.slice(0, 7));
             }}
-            min={months.at(-1) + "-01"}
-            max={today}
           />
           <button
             onClick={() => {
@@ -106,39 +188,76 @@ function Amount({ initial }) {
     </label>
   );
 }
-export function Editor({ month, setMonth, rows, setRows }) {
+export function Editor({ month, setMonth, rows, setRows, categories }) {
   const { id } = useParams(),
     navigate = useNavigate(),
     row = rows.find((r) => r.id === +id);
   const [type, setType] = useState(row?.type || "expense");
+  const [busy, setBusy] = useState(false),
+    [error, fail] = useState("");
+  const auto = !row && type === "expense";
   if (id !== "new" && !row)
     return (
       <section>
         Transaction missing. <Link to="/transactions">View transactions</Link>
       </section>
     );
-  function save(e) {
+  async function save(e) {
     e.preventDefault();
-    const form = Object.fromEntries(new FormData(e.currentTarget));
-    const next = {
-      ...form,
-      description: form.description.trim(),
-      type,
-      id: row?.id || Date.now(),
-      amount: Number(form.amount),
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    const payload = {
+      description: f.description.trim(),
+      amount: f.amount,
+      transaction_type: type,
+      transaction_date: f.date,
+      payment_method: f.payment,
+      notes: f.notes,
     };
-    setRows([...rows.filter((r) => r !== row), next]);
-    setMonth(next.date.slice(0, 7));
-    navigate("/transactions");
+    if (f.category) payload.category = Number(f.category);
+    setBusy(true);
+    fail("");
+    try {
+      const { data } = await (row
+        ? api.patch("transactions/" + row.id + "/", payload)
+        : api.post("transactions/", payload));
+      setRows((prev) => [
+        ...prev.filter((r) => r.id !== data.id),
+        transaction(data),
+      ]);
+      setMonth(data.transaction_date.slice(0, 7));
+      navigate("/transactions");
+    } catch (err) {
+      fail(message(err));
+      setBusy(false);
+    }
+  }
+  async function remove() {
+    if (!confirm("Delete this transaction?")) return;
+    setBusy(true);
+    try {
+      await api.delete("transactions/" + row.id + "/");
+      setRows((prev) => prev.filter((r) => r.id !== row.id));
+      navigate("/transactions");
+    } catch (err) {
+      fail(message(err));
+      setBusy(false);
+    }
   }
   return (
     <>
       <Header
         title={row ? "Edit transaction" : "Add transaction"}
-        subtitle="Record an income or expense in your preview ledger."
+        subtitle="Record income or expenses in INR."
       />
       <section className="narrow">
+        {row?.is_ai_classified && (
+          <p>
+            AI category · {(row.ai_confidence * 100).toFixed(1)}% confidence.
+            Select a different category to correct it.
+          </p>
+        )}
         <form onSubmit={save}>
+          {error && <p role="alert">{error}</p>}
           <div className="switch">
             {["expense", "income"].map((k) => (
               <button
@@ -170,8 +289,7 @@ export function Editor({ month, setMonth, rows, setRows }) {
                 required
                 type="date"
                 name="date"
-                min={months.at(-1) + "-01"}
-                max={today}
+
                 defaultValue={
                   row?.date || (month === current ? today : month + "-01")
                 }
@@ -181,23 +299,29 @@ export function Editor({ month, setMonth, rows, setRows }) {
               Category
               <select
                 key={type}
-                required
+                required={!auto}
                 name="category"
-                defaultValue={row?.type === type ? row.category : ""}
+                defaultValue={row?.type === type ? row.category_id : ""}
               >
-                <option disabled value="">
-                  Select category
+                <option disabled={!auto} value="">
+                  {auto ? "Auto-classify with AI" : "Select category"}
                 </option>
-                {categories[type].map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
+                {categories
+                  .filter((c) => c.kind === type)
+                  .map((c) => (
+                    <option value={c.id} key={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
               </select>
             </label>
             <label>
               Payment method
               <select name="payment" defaultValue={row?.payment}>
-                {payments.map((p) => (
-                  <option key={p}>{p}</option>
+                {Object.entries(payments).map(([k, p]) => (
+                  <option key={k} value={k}>
+                    {p}
+                  </option>
                 ))}
               </select>
             </label>
@@ -207,18 +331,16 @@ export function Editor({ month, setMonth, rows, setRows }) {
             <textarea name="notes" defaultValue={row?.notes} />
           </label>
           <div className="actions">
-            <button className="primary">Save transaction</button>
+            <button className="primary" disabled={busy}>
+              Save transaction
+            </button>
             <Link to="/transactions">Cancel</Link>
             {row && (
               <button
                 type="button"
                 className="red ml-auto"
-                onClick={() => {
-                  if (confirm("Delete this preview transaction?")) {
-                    setRows(rows.filter((r) => r !== row));
-                    navigate("/transactions");
-                  }
-                }}
+                disabled={busy}
+                onClick={remove}
               >
                 Delete
               </button>
@@ -230,14 +352,37 @@ export function Editor({ month, setMonth, rows, setRows }) {
   );
 }
 export function Budgets(props) {
-  const { month, limits, setLimits, rows } = props,
+  const { month, limits, budgets, setBudgets, categories, rows } = props,
     active = limits[month] || {};
   const [name, select] = useState("Overall");
-  function update(value) {
-    const next = { ...active };
-    if (value) next[name] = value;
-    else delete next[name];
-    setLimits({ ...limits, [month]: next });
+  const [busy, setBusy] = useState(false),
+    [error, fail] = useState("");
+  async function update(value) {
+    const [year, m] = month.split("-").map(Number);
+    const category =
+      categories.find((c) => c.kind === "expense" && c.name === name)?.id ??
+      null;
+    const existing = budgets.find(
+      (b) => b.year === year && b.month === m && b.category === category,
+    );
+    const path = "budgets/" + (existing ? existing.id + "/" : "");
+    setBusy(true);
+    fail("");
+    try {
+      const { data } = await api.request({
+        url: path,
+        method: !value ? "delete" : existing ? "put" : "post",
+        data: value ? { year, month: m, category, amount: value } : undefined,
+      });
+      setBudgets((prev) => [
+        ...prev.filter((b) => b.id !== existing?.id),
+        ...(value ? [data] : []),
+      ]);
+    } catch (err) {
+      fail(message(err));
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <>
@@ -268,17 +413,26 @@ export function Budgets(props) {
             <label>
               Budget for
               <select value={name} onChange={(e) => select(e.target.value)}>
-                {["Overall", ...categories.expense].map((c) => (
+                {[
+                  "Overall",
+                  ...categories
+                    .filter((c) => c.kind === "expense")
+                    .map((c) => c.name),
+                ].map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>
             </label>
             <Amount initial={active[name]} />
-            <button className="primary">Save budget</button>
+            {error && <p role="alert">{error}</p>}
+            <button disabled={busy} className="primary">
+              Save budget
+            </button>
             {active[name] && (
               <button
                 className="red"
                 type="button"
+                disabled={busy}
                 onClick={() => update(null)}
               >
                 Remove limit
@@ -296,20 +450,34 @@ export function Account({ mode, profile, setProfile }) {
     editing = mode === "profile",
     login = mode === "login";
   const title = editing ? "Profile" : login ? "Welcome back" : "Create account";
-  function submit(e) {
+  const [busy, setBusy] = useState(false);
+  const query = new URLSearchParams(location.search);
+  async function submit(e) {
     e.preventDefault();
     const { name, email, phone, password, repeat } = Object.fromEntries(
       new FormData(e.currentTarget),
     );
     if (repeat && repeat !== password)
       return setStatus("Passwords do not match.");
-    setProfile({
-      name: name?.trim() || "Preview User",
-      email,
-      phone: phone || "",
-    });
-    if (editing) setStatus("Preview profile saved.");
-    else navigate("/");
+    setBusy(true);
+    setStatus("");
+    try {
+      if (editing) {
+        const { data } = await api.patch("auth/profile/", {
+          full_name: name.trim(),
+          phone,
+        });
+        setProfile(account(data));
+        setStatus("Profile saved.");
+      } else {
+        await signIn(email.trim(), password, name?.trim());
+        navigate("/", { replace: true });
+      }
+    } catch (err) {
+      setStatus(message(err));
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <div className={editing ? "narrow" : "auth"}>
@@ -318,8 +486,14 @@ export function Account({ mode, profile, setProfile }) {
         <h1>{title}</h1>
         <p>
           {editing
-            ? "Update your preview details."
-            : "Form preview only. Use sample details. No credentials are saved or sent."}
+            ? "Update your personal details."
+            : query.has("local")
+              ? "Signed out locally. Server revocation could not be confirmed."
+              : query.has("expired")
+                ? "Session expired. Please sign in again."
+                : login
+                  ? "Sign in to your FinSight account."
+                  : "Start tracking your finances with FinSight."}
         </p>
         <form onSubmit={submit} onChange={() => setStatus("")}>
           {!login && (
@@ -365,7 +539,7 @@ export function Account({ mode, profile, setProfile }) {
                 Password
                 <input
                   type="password"
-                  autoComplete="off"
+                  autoComplete={login ? "current-password" : "new-password"}
                   minLength={8}
                   required
                   name="password"
@@ -377,7 +551,7 @@ export function Account({ mode, profile, setProfile }) {
                   Confirm password
                   <input
                     type="password"
-                    autoComplete="off"
+                    autoComplete={login ? "current-password" : "new-password"}
                     required
                     name="repeat"
                   />
@@ -386,16 +560,15 @@ export function Account({ mode, profile, setProfile }) {
             </>
           )}
           {status && (
-            <div role="status" className={editing ? "green" : "red"}>
+            <div
+              role="status"
+              className={status === "Profile saved." ? "green" : "red"}
+            >
               {status}
             </div>
           )}
-          <button className="primary">
-            {editing
-              ? "Save profile"
-              : login
-                ? "Sign in to preview"
-                : "Create preview account"}
+          <button disabled={busy} className="primary">
+            {editing ? "Save profile" : login ? "Sign in" : "Create account"}
           </button>
           {!editing && (
             <Link to={login ? "/register" : "/login"}>

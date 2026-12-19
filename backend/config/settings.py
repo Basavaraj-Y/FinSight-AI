@@ -123,3 +123,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
 }
+
+# The Vite development server is also reachable over IPv4 loopback.
+if DEBUG and "http://localhost:5173" in CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS.append("http://127.0.0.1:5173")

@@ -96,3 +96,17 @@ and Playwright Core for browser tests using installed Chrome.
 
 The production build and [browser suite](testing.md#phase-7) passed at desktop
 and mobile widths. Phase 8 connects the frontend to Django.
+
+## Phase 8 — Live Django integration
+
+Replaced sample data with protected React routes and Axios calls to Django.
+Added token renewal, server logout, profile updates, paginated ledger loading,
+transaction editing, CSV import reports and live classification, anomaly checks,
+forecasting and metrics. Brought basic budget CRUD forward so limits persist.
+Dashboard calculations still run in React. The synthetic comparison remains
+labelled and separate from personal predictions.
+
+Verified 24 Django tests, the production build, and a Chrome integration test
+using a temporary database. Verified the running Vite origin can read Django's
+401 response for a protected endpoint without a token. No schema changes.
+See [browser test instructions](testing.md#phase-8-browser-integration).

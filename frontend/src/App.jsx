@@ -1,5 +1,12 @@
-import { useState, lazy, Suspense } from "react";
-import { Routes, Route, NavLink, Link, useLocation } from "react-router-dom";
+import { useState, useEffect, lazy, Suspense } from "react";
+import {
+  Navigate,
+  Routes,
+  Route,
+  NavLink,
+  Link,
+  useLocation,
+} from "react-router-dom";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -10,14 +17,22 @@ import {
   LogOut,
   Menu,
   X,
-  FlaskConical,
   Plus,
   CalendarDays,
   ChevronDown,
 } from "lucide-react";
-import { current, months, sample, label } from "./data";
+import { current, months, label } from "./data";
 import Dashboard from "./pages/Dashboard";
 import { Transactions, Editor, Budgets, Account } from "./pages/Forms";
+import {
+  session,
+  logout,
+  api,
+  account,
+  all,
+  ledger,
+  message,
+} from "./services/api";
 const Intelligence = lazy(() => import("./pages/Intelligence"));
 const links = [
   ["/", "Dashboard", LayoutDashboard],
@@ -61,7 +76,7 @@ export function Add() {
     </Link>
   );
 }
-export function Period({ month, setMonth }) {
+export function Period({ month, setMonth, periods = months }) {
   return (
     <div className="period">
       <CalendarDays size={16} />
@@ -70,7 +85,7 @@ export function Period({ month, setMonth }) {
         value={month}
         onChange={(e) => setMonth(e.target.value)}
       >
-        {months.map((m) => (
+        {periods.map((m) => (
           <option key={m} value={m}>
             {label(m)}
           </option>
@@ -81,30 +96,93 @@ export function Period({ month, setMonth }) {
   );
 }
 export default function App() {
-  const [rows, setRows] = useState(sample),
+  const { pathname } = useLocation();
+  const publicPage = ["/login", "/register"].includes(pathname);
+  if (!session())
+    return publicPage ? (
+      <Account key={pathname} mode={pathname.slice(1)} />
+    ) : (
+      <Navigate to="/login" replace />
+    );
+  return publicPage ? <Navigate to="/" replace /> : <Workspace />;
+}
+function Workspace() {
+  const { pathname } = useLocation();
+  const [rows, setRows] = useState([]),
     [month, setMonth] = useState(current),
     [open, setOpen] = useState(false);
-  const [limits, setLimits] = useState({
-    [current]: { Overall: 50000, Food: 9500, Shopping: 10000, Transport: 6000 },
-  });
-  const [profile, setProfile] = useState({
-    name: "Aarav Sharma",
-    email: "aarav@example.com",
-    phone: "",
-  });
-  const { pathname } = useLocation();
+  const [budgets, setBudgets] = useState([]),
+    [categories, setCategories] = useState([]);
+  const [profile, setProfile] = useState(null),
+    [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get("auth/profile/"),
+      api.get("transactions/categories/"),
+      ledger(),
+      all("budgets/"),
+    ])
+      .then(([user, cats, items, caps]) => {
+        if (!active) return;
+        setProfile(account(user.data));
+        setCategories(cats.data);
+        setRows(items);
+        setBudgets(caps);
+      })
+      .catch((err) => {
+        if (active) setError(message(err));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (!profile)
+    return (
+      <div className="auth">
+        <section>
+          <Brand />
+          {error ? (
+            <>
+              <p role="alert">{error}</p>
+              <button onClick={() => location.reload()}>Retry</button> ·{" "}
+              <button onClick={logout}>Sign out</button>
+            </>
+          ) : (
+            <p role="status">Loading your account…</p>
+          )}
+        </section>
+      </div>
+    );
+  const limits = {};
+  for (const cap of budgets) {
+    const m = cap.year + "-" + String(cap.month).padStart(2, "0");
+    limits[m] ??= {};
+    limits[m][cap.category_name] = Number(cap.amount);
+  }
+  const periods = [
+    ...new Set([
+      ...months,
+      month,
+      ...rows.map((r) => r.date.slice(0, 7)),
+      ...Object.keys(limits),
+    ]),
+  ]
+    .sort()
+    .reverse();
   const props = {
     rows: [...rows].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id),
     setRows,
     month,
     setMonth,
+    periods,
     limits,
-    setLimits,
+    budgets,
+    setBudgets,
+    categories,
     profile,
     setProfile,
   };
-  if (["/login", "/register"].includes(pathname))
-    return <Account key={pathname} mode={pathname.slice(1)} {...props} />;
   return (
     <div className="shell">
       <div className="mobile">
@@ -147,13 +225,6 @@ export default function App() {
           ))}
         </nav>
         <div className="spacer" />
-        <div className="demo">
-          <strong>
-            <FlaskConical size={16} />
-            Preview mode
-          </strong>
-          Sample data only. Changes reset on refresh.
-        </div>
         <div className="profile">
           <Link to="/profile" onClick={() => setOpen(false)}>
             <b>
@@ -168,24 +239,9 @@ export default function App() {
               <p>Personal account</p>
             </div>
           </Link>
-          <Link
-            aria-label="Sign out"
-            title="Sign out"
-            to="/login"
-            onClick={() => {
-              setOpen(false);
-              setRows(sample());
-              setMonth(current);
-              setLimits({});
-              setProfile({
-                name: "Preview User",
-                phone: "",
-                email: "preview@example.com",
-              });
-            }}
-          >
+          <button aria-label="Sign out" title="Sign out" onClick={logout}>
             <LogOut size={17} />
-          </Link>
+          </button>
         </div>
       </aside>
       <main>
@@ -207,7 +263,7 @@ export default function App() {
               path={"/" + page}
               element={
                 <Suspense fallback={<p role="status">Loading evaluation…</p>}>
-                  <Intelligence page={page} />
+                  <Intelligence key={page} page={page} rows={props.rows} />
                 </Suspense>
               }
             />

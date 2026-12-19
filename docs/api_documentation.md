@@ -122,8 +122,19 @@ inference stores a user-scoped snapshot, including the input description or
 financial values. Deleting an expense unlinks its history while retaining the
 snapshot. Deleting the user removes their prediction history.
 
-## Planned (later phases)
+## Phase 8 budgets
 
-See `docs/IMPLEMENTATION_CHECKLIST.md` for the full route list:
+All endpoints require a Bearer token. Use GET /api/budgets/ for paginated
+monthly limits. POST /api/budgets/ accepts a JSON object such as
 
-- `/api/analytics/*` and `/api/budgets/*` — Phase 9
+```json
+{"year":2026,"month":12,"category":null,"amount":"25000.00"}
+```
+
+Use null for the overall limit or an expense category ID. Each account can
+have one overall limit and one per expense category for a given month.
+GET, PATCH, PUT and DELETE /api/budgets/{id}/ act only on the caller's limits.
+Responses include category_name. Invalid amounts, income categories or duplicate
+limits return 400. Utilization and exceeded flags are calculated by React.
+
+Phase 9 covers analytics endpoints and server-side budget summaries.

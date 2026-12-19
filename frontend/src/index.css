@@ -737,3 +737,22 @@ input:read-only:not([type="date"]) {
     max-width: 100%;
   }
 }
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+[role="alert"] {
+  color: #b32539;
+  overflow-wrap: anywhere;
+}
+details p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+fieldset,
+label,
+input,
+select {
+  max-width: 100%;
+  min-width: 0;
+}

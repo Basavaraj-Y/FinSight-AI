@@ -114,10 +114,10 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 8 — Connect frontend and backend
 
-- [ ] Axios client + JWT interceptors
-- [ ] Protected routes
-- [ ] Wire all CRUD and AI pages
-- [ ] CORS working with Vite
+- [x] Axios client + JWT interceptors
+- [x] Protected routes
+- [x] Wire all CRUD and AI pages
+- [x] CORS working with Vite
 
 **Verify:** full login-to-dashboard flow against local API
 

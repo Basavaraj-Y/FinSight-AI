@@ -78,21 +78,27 @@ python -m unittest test_pipeline
 The integration tests exercise real inference, permissions, manual overrides,
 history, fallback alerts, missing artifacts and forecast eligibility.
 
-## Phase 7
+## Phase 8 browser integration
 
-With Node 22 and Google Chrome installed, from the repository root run
+Install backend dependencies and generate the ML artifacts as described in
+the README. Have PostgreSQL available, with permission to create a test
+database. Install Google Chrome and Node 22. Run from the project root on macOS
+or Linux with the Python virtual environment at backend/.venv.
 
 ```bash
 cd frontend
 npm ci
 npm run build
 npm test
-npm run dev
 ```
 
-The browser suite launches an isolated Vite server and headless Chrome. It checks
-nine routes at 1366px and 375px, registration validation, transaction creation,
-editing and deletion, recalculated totals, and a budget overrun. Open the Vite
-URL for manual review. Use sample details only. Reload to restore the preview.
-The two evaluation snapshots can be refreshed after training with
-`npm run sync-reports` from frontend on macOS or Linux.
+The suite runs Django LiveServerTestCase with an isolated test database, a
+temporary Django port and Vite on 127.0.0.1:5197. Leave that port available.
+Do not run another Django test suite against the same test database concurrently.
+
+Chrome exercises protected navigation, registration validation, profile edits,
+token renewal, automatic classification and correction, CSV row errors and
+pagination, transaction CRUD, persistent budget changes, all prediction routes,
+desktop and mobile layouts, logout and sign-in. The tests generate their own
+records. To update the synthetic benchmark chart after retraining, run
+`npm run sync-reports` from frontend.
