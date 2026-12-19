@@ -74,3 +74,12 @@ vectorization. Verified loading from backend/ and passed five ML tests and
 16 Django tests. The public classifier scored 30/43. Real household forecasting
 remains unverified. See [results and limits](ml_documentation.md).
 Phase 6 will connect predictions to Django.
+
+## Phase 6 — Django ML integration
+
+Connected four authenticated endpoints to the local models and offline reports.
+Added automatic expense classification, manual corrections, user-specific
+anomaly and forecast fitting, insufficient-history warnings and prediction
+snapshots. Reused the existing tables. Migration checks, all 23 Django tests
+and five ML tests passed. See [API examples](api_documentation.md#phase-6-prediction-api)
+and [verification commands](testing.md#phase-6). Next is Phase 7 React UI.

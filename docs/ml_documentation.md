@@ -110,3 +110,26 @@ Neither experiment establishes personal forecasting accuracy.
 See [metrics](../backend/ml/evaluation/metrics.json) and the monthly comparisons
 for [synthetic spending](../backend/ml/evaluation/synthetic_forecast.csv)
 and [US spending](../backend/ml/evaluation/us_pce_forecast.csv).
+
+## Phase 6 inference
+
+The service caches three trusted local artifacts per Django process. It uses
+the trained classifier for suggestions. Confidence is the forest's vote-based
+probability estimate and may be misleading for unfamiliar descriptions.
+
+For anomaly detection, fewer than 30 earlier expenses triggers a labelled
+public INR fallback. Otherwise fit a fresh clone on the most recent 1,000
+expenses strictly before the target date. Same-day and future spending are
+excluded. The median comparison provides context for the score.
+
+Forecasting requires at least 24 consecutive completed months ending last
+month, with at least one expense per month. A missing month breaks the series
+because zero spending and unrecorded spending cannot be distinguished.
+Use up to 60 months. Clone the synthetic forest configuration and fit only
+the current user's changes. Estimate the incomplete month, then use that
+estimate to reach next month. Offline one-step metrics do not measure this
+two-step personal forecast. The national model is never used for personal data.
+
+These thresholds are engineering defaults. Personalized models are fitted
+synchronously and discarded after each request. This avoids sharing fitted
+state across users but adds latency. Revisit caching before high-volume use.

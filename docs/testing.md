@@ -59,3 +59,21 @@ Run the [generation, training and evaluation commands](ml_documentation.md)
 before running the five ML tests from backend/ml. These check seeded data,
 disjoint descriptions, saved model predictions, chronological anomaly splits,
 lag features and handling of insufficient or missing monthly data.
+
+## Phase 6
+
+Generate local models first using the [training instructions](ml_documentation.md).
+From the project root with PostgreSQL running:
+
+```bash
+source backend/.venv/bin/activate
+cd backend
+python manage.py migrate --check
+python manage.py test ai_engine -v 2
+python manage.py test
+cd ml
+python -m unittest test_pipeline
+```
+
+The integration tests exercise real inference, permissions, manual overrides,
+history, fallback alerts, missing artifacts and forecast eligibility.

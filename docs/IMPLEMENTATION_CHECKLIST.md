@@ -85,15 +85,15 @@ Four-week B.Tech project plan. Complete one phase, verify it, then move on.
 
 ## Phase 6 — Integrate models with Django APIs
 
-- [ ] Prediction service loads Joblib artifacts
-- [ ] `POST /api/ai/classify/`
-- [ ] `POST /api/ai/detect-anomalies/`
-- [ ] `GET /api/ai/forecast/`
-- [ ] `GET /api/ai/model-metrics/`
-- [ ] User correction of classification
-- [ ] Prediction history persistence
-- [ ] Insufficient-data warnings
-- [ ] ML API tests
+- [x] Prediction service loads Joblib artifacts
+- [x] `POST /api/ai/classify/`
+- [x] `POST /api/ai/detect-anomalies/`
+- [x] `GET /api/ai/forecast/`
+- [x] `GET /api/ai/model-metrics/`
+- [x] User correction of classification
+- [x] Prediction history persistence
+- [x] Insufficient-data warnings
+- [x] ML API tests
 
 **Verify:** classify a description, flag anomalies, forecast with warning if data is thin
 

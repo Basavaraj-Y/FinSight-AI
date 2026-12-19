@@ -92,9 +92,38 @@ and field messages. Valid rows are saved together. Retry only rejected rows
 with the header because uploads are not deduplicated. Malformed files, invalid
 headers, exceeded limits or no valid rows return HTTP 400 without saving anything.
 
+## Phase 6 prediction API
+
+Use the same Bearer token as for transactions. Run the [ML setup](ml_documentation.md)
+once per checkout. Restart Django after replacing cached models.
+
+| Route | Request | Result |
+|---|---|---|
+| POST /api/ai/classify/ | `{"description":"metro ticket"}` | category, category_id and confidence between 0 and 1 |
+| POST /api/ai/detect-anomalies/ | `{"transaction_id":42}` | status, score, reference median, explanation, source and warning |
+| GET /api/ai/forecast/ | No body | next calendar month, predicted_expenses in INR, history_months and warning |
+| GET /api/ai/model-metrics/ | No body | Offline evaluation report by algorithm and dataset |
+
+Classification previews save a prediction without creating an expense.
+To automatically assign a category on POST /api/transactions/, omit category
+for an expense. A supplied category always wins. Income and CSV rows require
+explicit categories. Unusable descriptions return 400. To correct an automatic
+choice, PATCH /api/transactions/{id}/ with a different category ID. This sets
+user_corrected_category and clears active AI attribution and confidence.
+The original prediction remains in history. Corrections do not retrain the model.
+
+Anomaly detection accepts only your own saved expenses. Other IDs return 404.
+A positive score means unusual spending, which does not establish fraud.
+Check source and warning before interpreting a public reference.
+
+Forecast returns HTTP 200 with a null predicted_expenses and a warning for
+insufficient history. A missing required model returns 503. Every successful
+inference stores a user-scoped snapshot, including the input description or
+financial values. Deleting an expense unlinks its history while retaining the
+snapshot. Deleting the user removes their prediction history.
+
 ## Planned (later phases)
 
 See `docs/IMPLEMENTATION_CHECKLIST.md` for the full route list:
 
-- `/api/ai/*` — Phase 6
 - `/api/analytics/*` and `/api/budgets/*` — Phase 9

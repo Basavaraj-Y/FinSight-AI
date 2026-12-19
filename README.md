@@ -6,7 +6,7 @@ B.Tech final-year project: React + Django REST + PostgreSQL + scikit-learn.
 
 ## Current status
 
-**Phase 5 complete.** Authentication, transactions, CSV import and [offline ML experiments](docs/ml_documentation.md) are ready. Django prediction APIs are next. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
+**Phase 6 complete.** Authentication, transactions, CSV import and [offline ML experiments](docs/ml_documentation.md) are ready. Django prediction APIs are available. React screens are next. See [API documentation](docs/api_documentation.md) and [docs/IMPLEMENTATION_CHECKLIST.md](docs/IMPLEMENTATION_CHECKLIST.md).
 
 ## Stack
 
@@ -37,6 +37,14 @@ pip install -r backend/requirements.txt
 cd backend
 python manage.py migrate
 python manage.py check
+# First checkout only, with network access. Model files stay local.
+cd ml
+python generate_data.py
+python train_classifier.py
+python train_anomaly.py
+python train_forecast.py
+python evaluate_models.py
+cd ..
 python manage.py test
 python manage.py runserver
 ```
